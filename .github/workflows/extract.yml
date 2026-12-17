@@ -1,0 +1,43 @@
+name: Extract uploaded archive
+"on":
+  push:
+    paths:
+      - 'ai-pc-control-v1.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract archive to repository root
+        run: |
+          set -e
+          rm -rf /tmp/extracted
+          mkdir -p /tmp/extracted
+          unzip -q -o ai-pc-control-v1.zip -d /tmp/extracted
+          rm -rf /tmp/extracted/__MACOSX
+          rm -f /tmp/extracted/.DS_Store
+          src=/tmp/extracted
+          entries=$(find /tmp/extracted -mindepth 1 -maxdepth 1 | wc -l)
+          if [ "$entries" -eq 1 ]; then
+            only=$(find /tmp/extracted -mindepth 1 -maxdepth 1)
+            if [ -d "$only" ]; then
+              src="$only"
+            fi
+          fi
+          rm -rf "$src/.git" "$src/__MACOSX"
+          cp -a "$src"/. .
+          rm -f ai-pc-control-v1.zip
+          rm -rf __MACOSX
+          rm -f .github/workflows/extract.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Add AI PC Control v1 source"
+            git push
+          fi

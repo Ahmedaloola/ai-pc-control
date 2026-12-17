@@ -1,0 +1,7 @@
+{
+  "blur_regions": [
+    {"x": 0, "y": 0, "w": 400, "h": 120}
+  ],
+  "default_credit_budget": "max ~5000 tokens/run",
+  "notes": "Schedules live in schedules.json (created by scheduler.py). No auto-update. No human-mouse simulation."
+}
